@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>সমাস অনুশীলন</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Noto Sans Bengali", sans-serif;
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+        min-height: 100vh;
+        color: white;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: auto;
+      }
+
+      .title {
+        text-align: center;
+        font-size: 40px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #cbd5e1;
+        margin-bottom: 25px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 25px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .round {
+        text-align: center;
+        font-size: 25px;
+        font-weight: bold;
+        color: #facc15;
+        margin-bottom: 20px;
+      }
+
+      .word {
+        text-align: center;
+        font-size: 52px;
+        font-weight: bold;
+        color: #38bdf8;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 20px 0;
+        word-break: break-word;
+      }
+
+      .type {
+        text-align: center;
+        font-size: 24px;
+        color: #f1f5f9;
+        min-height: 40px;
+        margin-bottom: 30px;
+      }
+
+      .btns {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        padding: 14px 24px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        transform: scale(1.05);
+      }
+
+      .show {
+        background: #2563eb;
+        color: white;
+      }
+
+      .next {
+        background: #22c55e;
+        color: white;
+      }
+
+      .restart {
+        background: #ef4444;
+        color: white;
+      }
+
+      .progress {
+        text-align: center;
+        margin-top: 25px;
+        color: #cbd5e1;
+        font-size: 18px;
+      }
+
+      .finished {
+        text-align: center;
+        margin-top: 20px;
+        color: #22c55e;
+        font-size: 28px;
+        font-weight: bold;
+      }
+
+      /* ROUND BUTTONS */
+
+      .roundButtons {
+        margin-top: 35px;
+      }
+
+      .roundTitle {
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 22px;
+        color: #facc15;
+      }
+
+      .roundGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 12px;
+      }
+
+      .roundBtn {
+        background: #334155;
+        color: white;
+        padding: 12px;
+        border-radius: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.3s;
+        font-weight: bold;
+      }
+
+      .roundBtn:hover {
+        background: #475569;
+        transform: scale(1.05);
+      }
+
+      .activeRound {
+        background: #22c55e !important;
+      }
+
+      /* MOBILE */
+
+      @media (max-width: 600px) {
+        .title {
+          font-size: 30px;
+        }
+
+        .word {
+          font-size: 36px;
+        }
+
+        .type {
+          font-size: 20px;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="title">সমাস অনুশীলন</div>
+
+      <div class="subtitle">
+        প্রতিটি শব্দ বারবার অনুশীলনের জন্য তৈরি করা হয়েছে
+      </div>
+
+      <div class="card">
+        <div class="round" id="roundText">Round 1</div>
+
+        <div class="word" id="word">শুরু করতে Next চাপুন</div>
+
+        <div class="type" id="type">সমাসের ধরন এখানে দেখাবে</div>
+
+        <div class="btns">
+          <button class="show" onclick="showAnswer()">উত্তর দেখো</button>
+
+          <button class="next" onclick="nextWord()">Next</button>
+
+          <button class="restart" onclick="restartPractice()">Restart</button>
+        </div>
+
+        <div class="progress" id="progress">Question 0 / 20</div>
+
+        <div class="finished" id="finished"></div>
+
+        <!-- ROUND BUTTONS -->
+
+        <div class="roundButtons">
+          <div class="roundTitle">সরাসরি Round এ যাও</div>
+
+          <div class="roundGrid" id="roundGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ================= DATA ================= */
+
+      const data = [
+        /* কর্মধারয় সমাস */
+
+        ["নীলপদ্ম", "কর্মধারয় সমাস"],
+        ["শান্তশিষ্ট", "কর্মধারয় সমাস"],
+        ["কাঁচামিঠা", "কর্মধারয় সমাস"],
+        ["চালাকচতুর", "কর্মধারয় সমাস"],
+        ["জজসাহেব", "কর্মধারয় সমাস"],
+        ["ধোয়ামোছা", "কর্মধারয় সমাস"],
+        ["সুন্দরলতা", "কর্মধারয় সমাস"],
+        ["মহাকীর্তি", "কর্মধারয় সমাস"],
+        ["মহাজ্ঞান", "কর্মধারয় সমাস"],
+        ["মহানবি", "কর্মধারয় সমাস"],
+        ["কুদর্থ", "কর্মধারয় সমাস"],
+        ["কদাচার", "কর্মধারয় সমাস"],
+        ["মহারাজ", "কর্মধারয় সমাস"],
+        ["আলুসিদ্ধ", "কর্মধারয় সমাস"],
+        ["নরাধম", "কর্মধারয় সমাস"],
+        ["কুকর্ম", "কর্মধারয় সমাস"],
+        ["যথাযোগ্য", "কর্মধারয় সমাস"],
+        ["একাল", "কর্মধারয় সমাস"],
+        ["সেকাল", "কর্মধারয় সমাস"],
+        ["একজন", "কর্মধারয় সমাস"],
+        ["দোতলা", "কর্মধারয় সমাস"],
+        ["সকাল", "কর্মধারয় সমাস"],
+        ["বিকাল", "কর্মধারয় সমাস"],
+        ["বিদেশ", "কর্মধারয় সমাস"],
+        ["বেসুর", "কর্মধারয় সমাস"],
+
+        /* মধ্যপদলোপী কর্মধারয় */
+
+        ["সাহিত্যসভা", "মধ্যপদলোপী কর্মধারয়"],
+        ["জ্যোৎস্নারাত", "মধ্যপদলোপী কর্মধারয়"],
+        ["স্মৃতিসৌধ", "মধ্যপদলোপী কর্মধারয়"],
+        ["ঘরজামাই", "মধ্যপদলোপী কর্মধারয়"],
+        ["সিংহাসন", "মধ্যপদলোপী কর্মধারয়"],
+        ["শিক্ষামন্ত্রী", "মধ্যপদলোপী কর্মধারয়"],
+        ["মহানবী", "মধ্যপদলোপী কর্মধারয়"],
+        ["শোকসভা", "মধ্যপদলোপী কর্মধারয়"],
+        ["পলান্ন", "মধ্যপদলোপী কর্মধারয়"],
+        ["মৌমাছি", "মধ্যপদলোপী কর্মধারয়"],
+        ["রেলগাড়ি", "মধ্যপদলোপী কর্মধারয়"],
+        ["আয়কর", "মধ্যপদলোপী কর্মধারয়"],
+
+        /* উপমান কর্মধারয় */
+
+        ["কাজল কালো", "উপমান কর্মধারয়"],
+        ["তুষারশুভ্র", "উপমান কর্মধারয়"],
+        ["অরুণরাঙ্গা", "উপমান কর্মধারয়"],
+        ["রক্তলাল", "উপমান কর্মধারয়"],
+        ["বজ্রকঠোর", "উপমান কর্মধারয়"],
+        ["প্রস্তরকঠিন", "উপমান কর্মধারয়"],
+        ["লৌহকঠিন", "উপমান কর্মধারয়"],
+        ["কুন্দশুভ্র", "উপমান কর্মধারয়"],
+        ["তুষারধবল", "উপমান কর্মধারয়"],
+        ["শশব্যস্ত", "উপমান কর্মধারয়"],
+        ["হিমশীতল", "উপমান কর্মধারয়"],
+        ["মিশকালো", "উপমান কর্মধারয়"],
+        ["ভ্রমরকৃষ্ণকেশ", "উপমান কর্মধারয়"],
+
+        /* উপমিত কর্মধারয় */
+
+        ["চন্দ্রমুখ", "উপমিত কর্মধারয়"],
+        ["নয়নপদ্ম", "উপমিত কর্মধারয়"],
+        ["বাহুলতা", "উপমিত কর্মধারয়"],
+        ["কথামৃত", "উপমিত কর্মধারয়"],
+        ["বজ্রকন্ঠ", "উপমিত কর্মধারয়"],
+        ["অধরপল্লব", "উপমিত কর্মধারয়"],
+        ["নরসিংহ", "উপমিত কর্মধারয়"],
+        ["চরণকমল", "উপমিত কর্মধারয়"],
+        ["সিংহপুরুষ", "উপমিত কর্মধারয়"],
+        ["করপল্লব", "উপমিত কর্মধারয়"],
+        ["ফুলকুমারী", "উপমিত কর্মধারয়"],
+
+        /* রূপক কর্মধারয় */
+
+        ["ক্রোধানল", "রূপক কর্মধারয়"],
+        ["মনমাঝি", "রূপক কর্মধারয়"],
+        ["শোকানল", "রূপক কর্মধারয়"],
+        ["হৃদয়মন্দির", "রূপক কর্মধারয়"],
+        ["ক্ষুধানল", "রূপক কর্মধারয়"],
+        ["জীবনপ্রদীপ", "রূপক কর্মধারয়"],
+        ["জ্ঞানপ্রদীপ", "রূপক কর্মধারয়"],
+        ["যৌবনসূর্য", "রূপক কর্মধারয়"],
+        ["মনমাঝি", "রূপক কর্মধারয়"],
+        ["বিষাদসিন্ধু", "রূপক কর্মধারয়"],
+        ["দেহপিঞ্জর", "রূপক কর্মধারয়"],
+        ["ভবনদী", "রূপক কর্মধারয়"],
+
+        /* বহুব্রীহি সমাস */
+
+        ["খড়গহস্ত", "বহুব্রীহি সমাস"],
+        ["কর্ণফুলি", "বহুব্রীহি সমাস"],
+        ["রত্নগর্ভা", "বহুব্রীহি সমাস"],
+        ["শোকসন্তপ্ত", "বহুব্রীহি সমাস"],
+        ["রোগতপ্ত", "বহুব্রীহি সমাস"],
+        ["পাপবুদ্ধি", "বহুব্রীহি সমাস"],
+        ["কঙ্কালসার", "বহুব্রীহি সমাস"],
+        ["তিমিরকুন্ডলা", "বহুব্রীহি সমাস"],
+        ["দিগম্বর", "বহুব্রীহি সমাস"],
+        ["পেটসর্বস্ব", "বহুব্রীহি সমাস"],
+        ["বাকসর্বস্ব", "বহুব্রীহি সমাস"],
+        ["মাথাখারাপ", "বহুব্রীহি সমাস"],
+        ["মুখপোড়া", "বহুব্রীহি সমাস"],
+        ["ঘরপোড়া", "বহুব্রীহি সমাস"],
+        ["ঠোঁটকাটা", "বহুব্রীহি সমাস"],
+        ["লেজঝোলা", "বহুব্রীহি সমাস"],
+        ["কৃষিপ্রধান", "বহুব্রীহি সমাস"],
+        ["শীতপ্রধান", "বহুব্রীহি সমাস"],
+        ["রত্নখচিত", "বহুব্রীহি সমাস"],
+        ["ছিন্নমূল", "বহুব্রীহি সমাস"],
+        ["অল্পবয়স্ক", "বহুব্রীহি সমাস"],
+        ["দৃঢ়প্রতিজ্ঞ", "বহুব্রীহি সমাস"],
+        ["হতাশ", "বহুব্রীহি সমাস"],
+        ["সদর্থক", "বহুব্রীহি সমাস"],
+        ["কৃতবিদ্য", "বহুব্রীহি সমাস"],
+        ["বীতস্পৃহ", "বহুব্রীহি সমাস"],
+        ["বিশালাক্ষী", "বহুব্রীহি সমাস"],
+        ["নীলকন্ঠ", "বহুব্রীহি সমাস"],
+        ["চন্দ্রচূড়", "বহুব্রীহি সমাস"],
+        ["শূলপাণি", "বহুব্রীহি সমাস"],
+        ["পিনাকপাণি", "বহুব্রীহি সমাস"],
+        ["শশাঙ্ক", "বহুব্রীহি সমাস"],
+        ["পঞ্চানন", "বহুব্রীহি সমাস"],
+        ["ত্রিনয়ন", "বহুব্রীহি সমাস"],
+        ["দশভুজা", "বহুব্রীহি সমাস"],
+        ["আয়তলোচনা", "বহুব্রীহি সমাস"],
+        ["কমলাক্ষী", "বহুব্রীহি সমাস"],
+        ["গজানন", "বহুব্রীহি সমাস"],
+        ["বীণাপানি", "বহুব্রীহি সমাস"],
+        ["পদ্মনাভ", "বহুব্রীহি সমাস"],
+        ["পদ্মগন্ধি", "বহুব্রীহি সমাস"],
+        ["পীতাম্বর", "বহুব্রীহি সমাস"],
+        ["দামোদর", "বহুব্রীহি সমাস"],
+        ["দশানন", "বহুব্রীহি সমাস"],
+        ["শূর্পনখা", "বহুব্রীহি সমাস"],
+        ["কুম্ভকর্ণ", "বহুব্রীহি সমাস"],
+        ["মেঘনাদ", "বহুব্রীহি সমাস"],
+        ["গৌরাঙ্গ", "বহুব্রীহি সমাস"],
+        ["মৎস্যগন্ধা", "বহুব্রীহি সমাস"],
+        ["সুগন্ধি", "বহুব্রীহি সমাস"],
+        ["বিশ্বামিত্র", "বহুব্রীহি সমাস"],
+        ["বিচিত্রকর্মা", "বহুব্রীহি সমাস"],
+        ["পক্বকেশ", "বহুব্রীহি সমাস"],
+        ["নীলাম্বর", "বহুব্রীহি সমাস"],
+        ["ঊর্ণনাভ", "বহুব্রীহি সমাস"],
+        ["মৃগনয়না", "বহুব্রীহি সমাস"],
+        ["সবান্ধব", "বহুব্রীহি সমাস"],
+        ["সপরিবার", "বহুব্রীহি সমাস"],
+        ["সবিনয়", "বহুব্রীহি সমাস"],
+        ["সচিত্র", "বহুব্রীহি সমাস"],
+        ["সস্ত্রিক", "বহুব্রীহি সমাস"],
+        ["সতীর্থ", "বহুব্রীহি সমাস"],
+        ["সহপাঠী", "বহুব্রীহি সমাস"],
+        ["সহোদর", "বহুব্রীহি সমাস"],
+        ["সূবর্ণ", "বহুব্রীহি সমাস"],
+        ["সলাজ", "বহুব্রীহি সমাস"],
+        ["সকরুণ", "বহুব্রীহি সমাস"],
+        ["বিপত্নীক", "বহুব্রীহি সমাস"],
+        ["বিমনা", "বহুব্রীহি সমাস"],
+        ["লালপেড়ে", "বহুব্রীহি সমাস"],
+        ["নদীমাতৃক", "বহুব্রীহি সমাস"],
+
+        /* সমানাধিকরণ বহুব্রীহি */
+
+        ["খোশমেজাজ", "সমানাধিকরণ বহুব্রীহি"],
+        ["বদমেজাজ", "সমানাধিকরণ বহুব্রীহি"],
+        ["হতশ্রী", "সমানাধিকরণ বহুব্রীহি"],
+        ["হৃতশ্রী", "সমানাধিকরণ বহুব্রীহি"],
+        ["সুশ্রী", "সমানাধিকরণ বহুব্রীহি"],
+
+        /* উপমিত বহুব্রীহি */
+
+        ["সোনামুখী", "উপমিত বহুব্রীহি"],
+        ["মেনিমুখো", "উপমিত বহুব্রীহি"],
+        ["বিড়ালচোখী", "উপমিত বহুব্রীহি"],
+        ["বিড়ালাক্ষী", "উপমিত বহুব্রীহি"],
+        ["মীনাক্ষী", "উপমিত বহুব্রীহি"],
+
+        /* প্রত্যয়ান্ত বহুব্রীহি */
+
+        ["একচোখা", "প্রত্যয়ান্ত বহুব্রীহি"],
+        ["দোটানা", "প্রত্যয়ান্ত বহুব্রীহি"],
+        ["দোমনা", "প্রত্যয়ান্ত বহুব্রীহি"],
+        ["একঘুয়ে", "প্রত্যয়ান্ত বহুব্রীহি"],
+        ["একরোখা", "প্রত্যয়ান্ত বহুব্রীহি"],
+        ["নি-খরচে", "প্রত্যয়ান্ত বহুব্রীহি"],
+        ["দ্বিমুখো", "প্রত্যয়ান্ত বহুব্রীহি"],
+
+        /* অলুক বহুব্রীহি */
+
+        ["মুখে ভাত", "অলুক বহুব্রীহি"],
+        ["হাতে খড়ি", "অলুক বহুব্রীহি"],
+        ["গায়ে হলুদ", "অলুক বহুব্রীহি"],
+      ];
+
+      /* ================= SETTINGS ================= */
+
+      const QUESTIONS_PER_ROUND = 20;
+      const REPEAT_COUNT = 5;
+
+      /* ================= VARIABLES ================= */
+
+      let practiceList = [];
+      let currentIndex = -1;
+
+      for (let i = 0; i < REPEAT_COUNT; i++) {
+        practiceList.push(...data);
+      }
+
+      practiceList = shuffleArray(practiceList);
+
+      const totalRounds = Math.ceil(practiceList.length / QUESTIONS_PER_ROUND);
+
+      /* ================= SHUFFLE ================= */
+
+      function shuffleArray(arr) {
+        let newArr = [...arr];
+
+        for (let i = newArr.length - 1; i > 0; i--) {
+          let j = Math.floor(Math.random() * (i + 1));
+
+          [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        }
+
+        return newArr;
+      }
+
+      /* ================= NEXT WORD ================= */
+
+      function nextWord() {
+        currentIndex++;
+
+        showCurrentQuestion();
+      }
+
+      /* ================= SHOW CURRENT ================= */
+
+      function showCurrentQuestion() {
+        if (currentIndex >= practiceList.length) {
+          document.getElementById("finished").innerText =
+            "🎉 সব Round শেষ হয়েছে";
+
+          return;
+        }
+
+        if (currentIndex < 0) {
+          return;
+        }
+
+        let item = practiceList[currentIndex];
+
+        document.getElementById("word").innerText = item[0];
+
+        document.getElementById("type").innerText = "???";
+
+        let currentRound = Math.floor(currentIndex / QUESTIONS_PER_ROUND) + 1;
+
+        let questionInRound = (currentIndex % QUESTIONS_PER_ROUND) + 1;
+
+        document.getElementById("roundText").innerText =
+          `Round ${currentRound} / ${totalRounds}`;
+
+        document.getElementById("progress").innerText =
+          `Question ${questionInRound} / ${QUESTIONS_PER_ROUND}`;
+
+        updateRoundButtons(currentRound);
+      }
+
+      /* ================= SHOW ANSWER ================= */
+
+      function showAnswer() {
+        if (currentIndex < 0) return;
+
+        document.getElementById("type").innerText =
+          practiceList[currentIndex][1];
+      }
+
+      /* ================= RESTART ================= */
+
+      function restartPractice() {
+        practiceList = [];
+
+        for (let i = 0; i < REPEAT_COUNT; i++) {
+          practiceList.push(...data);
+        }
+
+        practiceList = shuffleArray(practiceList);
+
+        currentIndex = -1;
+
+        document.getElementById("word").innerText = "শুরু করতে Next চাপুন";
+
+        document.getElementById("type").innerText = "সমাসের ধরন এখানে দেখাবে";
+
+        document.getElementById("roundText").innerText = "Round 1";
+
+        document.getElementById("progress").innerText = "Question 0 / 20";
+
+        document.getElementById("finished").innerText = "";
+
+        createRoundButtons();
+      }
+
+      /* ================= ROUND BUTTONS ================= */
+
+      function createRoundButtons() {
+        const roundGrid = document.getElementById("roundGrid");
+
+        roundGrid.innerHTML = "";
+
+        for (let i = 1; i <= totalRounds; i++) {
+          const btn = document.createElement("div");
+
+          btn.className = "roundBtn";
+
+          btn.innerText = `Round ${i}`;
+
+          btn.onclick = function () {
+            currentIndex = (i - 1) * QUESTIONS_PER_ROUND;
+
+            showCurrentQuestion();
+          };
+
+          roundGrid.appendChild(btn);
+        }
+      }
+
+      /* ================= UPDATE ACTIVE ROUND ================= */
+
+      function updateRoundButtons(activeRound) {
+        const buttons = document.querySelectorAll(".roundBtn");
+
+        buttons.forEach((btn) => {
+          btn.classList.remove("activeRound");
+        });
+
+        if (buttons[activeRound - 1]) {
+          buttons[activeRound - 1].classList.add("activeRound");
+        }
+      }
+
+      /* ================= INIT ================= */
+
+      createRoundButtons();
+    </script>
+  </body>
+</html>
